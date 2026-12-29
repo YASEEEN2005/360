@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1f19">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230e1f19'/%3E%3Cpath d='M24 6L39 14.5V33.5L24 42L9 33.5V14.5L24 6Z' fill='none' stroke='%23d9b36c' stroke-width='2.4'/%3E%3Cpath d='M13.5 30C17.5 24 21 21 24 15C27 21 30.5 24 34.5 30' fill='none' stroke='%23d9b36c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Serene Crest Resort &amp; Villas — 360° Virtual Tour</title>
+  <meta name="description" content="Explore Serene Crest Resort & Villas in immersive, lightning-fast 360° virtual reality — viewpoints, luxury suites, spa bath, club lounge, and dining decks.">
+
+  <!-- Clean Open Graph metadata (update domain when deploying for a client) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Serene Crest Resort &amp; Villas — 360° Virtual Tour">
+  <meta property="og:description" content="Step inside our viewpoints, luxury suites, lounge, and dining decks with our interactive 360° tour.">
+  <meta property="og:image" content="./assets/thumbs/01_treetop.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Serene Crest Resort &amp; Villas — 360° Virtual Tour">
+  <meta name="twitter:image" content="./assets/thumbs/01_treetop.webp">
+
+  <!-- Self-hosted Photo Sphere Viewer Styles -->
+  <link rel="stylesheet" href="./vendor/psv/core/index.css">
+  <link rel="stylesheet" href="./vendor/psv/markers/index.css">
+  <link rel="stylesheet" href="./vendor/psv/virtual-tour/index.css">
+
+  <!-- Custom Luxury Resort UI Styles -->
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- Native ES Import Map: 100% self-hosted, zero CDN dependency -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "@photo-sphere-viewer/core": "./vendor/psv/core/index.module.js",
+      "@photo-sphere-viewer/markers-plugin": "./vendor/psv/markers/index.module.js",
+      "@photo-sphere-viewer/autorotate-plugin": "./vendor/psv/autorotate/index.module.js",
+      "@photo-sphere-viewer/gyroscope-plugin": "./vendor/psv/gyroscope/index.module.js",
+      "@photo-sphere-viewer/virtual-tour-plugin": "./vendor/psv/virtual-tour/index.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Splash Preloader -->
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-card">
+      <div class="brand-crest splash-crest" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 5L39 14V34L24 43L9 34V14L24 5Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M13 30C17 24 21 21 24 15C27 21 31 24 35 30" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M17 34H31" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="splash-title">Serene Crest</h1>
+      <p class="splash-sub">Resort &amp; Villas · 360° Virtual Tour</p>
+      <div class="splash-bar"><span id="splash-progress"></span></div>
+      <p class="splash-hint" id="splash-status">Preparing immersive experience…</p>
+    </div>
+  </div>
+
+  <!-- Full-Viewport 360° WebGL Canvas Container -->
+  <div id="viewer" class="viewer" aria-label="Interactive 360 degree virtual tour"></div>
+  <!-- Instant Zero-Latency Street View Ghost Frame for Optical Forward Glide -->
+  <canvas id="sv-ghost" class="sv-ghost" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button type="button" class="brand-btn" id="btn-home" title="Return to opening view">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 5L39 14V34L24 43L9 34V14L24 5Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M13 30C17 24 21 21 24 15C27 21 31 24 35 30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Serene Crest</span>
+          <span class="brand-tag">Resort &amp; Villas <span class="brand-sep">·</span> <span class="demo-pill">DEMO</span></span>
+        </span>
+      </button>
+    </div>
+
+    <div class="topbar-center" id="scene-badge" aria-live="polite">
+      <span class="scene-badge-cat" id="badge-cat">Viewpoint</span>
+      <span class="scene-badge-sep">•</span>
+      <span class="scene-badge-title" id="badge-title">Treetop Sky Deck</span>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="icon-btn hide-xs" id="btn-map" title="Estate Map" aria-label="Open estate map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+          <line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>
+        </svg>
+      </button>
+      <a class="icon-btn hide-sm" href="tel:+919876543210" title="Call Reservations" aria-label="Call reservations">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </a>
+      <button type="button" class="cta-btn" id="btn-book">
+        <span>Book Stay</span>
+      </button>
+      <button type="button" class="menu-btn" id="btn-menu" aria-expanded="false" aria-controls="menu-drawer" aria-label="Open scenes menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+        <span class="hide-xs">Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Quality / Preload Subtle Indicator -->
+  <div class="hd-badge" id="hd-badge" aria-live="polite">
+    <span class="hd-dot"></span>
+    <span id="hd-text">Loading HD…</span>
+  </div>
+
+  <!-- Day / Night Live Room Switcher (Visible in pixel-aligned Dining Hall!) -->
+  <div class="daynight-switch" id="daynight-switch" hidden role="group" aria-label="Switch lighting time">
+    <button type="button" class="dn-btn active" data-mode="day" id="btn-dn-day">☀ Day</button>
+    <button type="button" class="dn-btn" data-mode="night" id="btn-dn-night">☾ Night</button>
+  </div>
+
+  <!-- Quick Scene Context Pill (Mobile) -->
+  <div class="mobile-scene-pill" id="mobile-scene-pill">
+    <span class="scene-badge-cat" id="m-badge-cat">Viewpoint</span>
+    <strong id="m-badge-title">Treetop Sky Deck</strong>
+  </div>
+
+  <!-- Floating Bottom-Left Utility Dock -->
+  <div class="control-dock" id="control-dock" role="toolbar" aria-label="Tour controls">
+    <button type="button" class="dock-btn" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button type="button" class="dock-btn" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button type="button" class="dock-btn active" id="btn-autorotate" title="Toggle auto-rotate" aria-label="Toggle auto-rotate" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn" id="btn-gyro" title="Gyroscope view (mobile)" aria-label="Toggle gyroscope" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4"/><line x1="12" y1="3" x2="12" y2="21"/>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn" id="btn-audio" title="Toggle ambient nature sound" aria-label="Toggle ambient sound" aria-pressed="false">
+      <svg id="icon-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+      <svg id="icon-audio-on" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn" id="btn-share" title="Share link to this view" aria-label="Share current view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn" id="btn-fullscreen" title="Fullscreen" aria-label="Toggle fullscreen">
+      <svg id="icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+      </svg>
+      <svg id="icon-fs-exit" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Bottom Collapsible Thumbnail Strip -->
+  <section class="thumb-bar" id="thumb-bar" aria-label="Tour scenes">
+    <div class="thumb-bar-inner" id="thumb-strip"></div>
+  </section>
+  <button type="button" class="strip-toggle" id="btn-strip-toggle" aria-expanded="true" aria-controls="thumb-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+    </svg>
+    <span id="strip-toggle-label">Hide Scenes</span>
+  </button>
+
+  <!-- Right-Side Categorized Menu Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="menu-drawer" id="menu-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">Explore Resort</div>
+        <h2 class="drawer-title">Serene Crest Tour</h2>
+      </div>
+      <button type="button" class="icon-btn" id="btn-menu-close" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="menu-list"></div>
+
+    <div class="drawer-foot">
+      <button type="button" class="drawer-action" id="btn-drawer-map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        Estate Map
+      </button>
+      <a class="drawer-action whatsapp" id="drawer-wa-link" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        WhatsApp
+      </a>
+      <button type="button" class="drawer-cta" id="btn-drawer-book">Check Availability &amp; Book</button>
+      <div class="drawer-meta">Interactive Demo · Real 360° CC0 Panoramas</div>
+    </div>
+  </aside>
+
+  <!-- Info Hotspot Card Modal -->
+  <div class="info-popover" id="info-popover" hidden role="dialog" aria-modal="false" aria-labelledby="info-title">
+    <button type="button" class="popover-close" id="btn-info-close" aria-label="Close info">×</button>
+    <div class="info-eyebrow" id="info-cat">Highlight</div>
+    <h3 class="info-title" id="info-title"></h3>
+    <p class="info-desc" id="info-desc"></p>
+    <ul class="info-facts" id="info-facts"></ul>
+    <button type="button" class="drawer-cta sm" id="btn-info-book">Enquire About This Space</button>
+  </div>
+
+  <!-- Interactive Estate Map Modal -->
+  <div class="modal-backdrop" id="map-modal" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <div class="modal-card map-card">
+      <div class="modal-head">
+        <div>
+          <div class="drawer-eyebrow">Interactive Floor &amp; Estate Plan</div>
+          <h2 class="modal-title" id="map-title">Serene Crest Estate Map</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btn-map-close" aria-label="Close estate map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="map-canvas">
+        <svg viewBox="0 0 800 440" class="estate-svg" id="estate-svg" aria-label="Clickable resort map">
+          <!-- Stylized luxury estate contour & layout -->
+          <!-- Architectural Site Map: Connected Main Lodge & Dining Pavilion -->
+          <rect width="800" height="440" rx="16" fill="#0f231c"/>
+          <!-- Estate Lawn contours -->
+          <path d="M-20,110 Q180,30 390,95 T820,85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2"/>
+          <path d="M-20,350 Q210,275 440,340 T820,315" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2"/>
+
+          <!-- Main Lodge Building Footprint -->
+          <rect x="315" y="105" width="185" height="235" rx="14" fill="rgba(76,201,156,0.09)" stroke="rgba(76,201,156,0.42)" stroke-width="2"/>
+          <line x1="315" y1="228" x2="500" y2="228" stroke="rgba(76,201,156,0.3)" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <text x="407" y="92" text-anchor="middle" fill="rgba(160,235,205,0.62)" font-size="11" font-family="sans-serif" letter-spacing="1.6">MAIN LODGE</text>
+
+          <!-- Dining & Bar Pavilion Footprint -->
+          <rect x="535" y="120" width="215" height="215" rx="14" fill="rgba(240,149,106,0.09)" stroke="rgba(240,149,106,0.42)" stroke-width="2"/>
+          <line x1="535" y1="230" x2="750" y2="230" stroke="rgba(240,149,106,0.3)" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <text x="642" y="107" text-anchor="middle" fill="rgba(245,180,148,0.68)" font-size="11" font-family="sans-serif" letter-spacing="1.6">DINING PAVILION</text>
+
+          <!-- Walking Flow Paths (matches real doors!) -->
+          <g stroke="rgba(217,179,108,0.62)" stroke-width="3" stroke-dasharray="7 6" fill="none" stroke-linecap="round">
+            <path d="M118,240 L262,185 L405,165"/>
+            <path d="M405,165 L425,295"/>
+            <path d="M405,165 L585,175 L688,280"/>
+          </g>
+
+          <!-- Terrace Courtyard Pad -->
+          <circle cx="262" cy="185" r="36" fill="rgba(217,179,108,0.1)" stroke="rgba(217,179,108,0.35)" stroke-width="1.5"/>
+
+          <!-- Zone Labels -->
+          <g fill="rgba(247,244,238,0.35)" font-size="11" font-family="sans-serif" letter-spacing="1.5">
+            <text x="68" y="395">EXTERIOR APPROACH</text>
+            <text x="342" y="395">SUITE &amp; LOUNGE</text>
+            <text x="560" y="395">DAY/NIGHT DINING &amp; BAR</text>
+          </g>
+
+          <!-- Interactive Scene Pins injected by JS -->
+          <g id="map-pins"></g>
+        </svg>
+      </div>
+      <div class="map-legend">
+        <span><i class="dot gold"></i> Estate Exterior</span>
+        <span><i class="dot emerald"></i> Main Lodge</span>
+        <span><i class="dot coral"></i> Dining Pavilion</span>
+        <span class="map-hint">Click any pin to walk straight there</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Inquiry Modal (Dynamic dates — zero stale hardcoded values!) -->
+  <div class="modal-backdrop" id="book-modal" hidden role="dialog" aria-modal="true" aria-labelledby="book-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="drawer-eyebrow">Direct Reservation Enquiry</div>
+          <h2 class="modal-title" id="book-title">Book Your Stay</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btn-book-close" aria-label="Close booking form">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="book-form" class="book-form">
+        <div class="form-row">
+          <label>Experience / Room
+            <select id="book-room" name="room">
+              <option value="Garden Suite — Main Lodge">Garden Suite — Main Lodge</option>
+              <option value="Dining Reservation — Timber Hall">Dining — Timber Hall</option>
+              <option value="Candlelight Dinner Table">Candlelight Dinner Table</option>
+              <option value="Evening Lounge Table">Fireside Bar Table</option>
+              <option value="Full Estate Retreat Package">Full Estate Retreat Package</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>Check-in
+            <input type="date" id="book-checkin" name="checkin" required>
+          </label>
+          <label>Check-out
+            <input type="date" id="book-checkout" name="checkout" required>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>Guests
+            <select id="book-guests" name="guests">
+              <option value="2 Adults">2 Adults</option>
+              <option value="2 Adults, 1 Child">2 Adults, 1 Child</option>
+              <option value="4 Adults">4 Adults</option>
+              <option value="Group / Event (6+)">Group / Event (6+)</option>
+            </select>
+          </label>
+          <label>Your Name
+            <input type="text" id="book-name" name="name" placeholder="Full name" autocomplete="name" required>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Phone / WhatsApp
+            <input type="tel" id="book-phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" required>
+          </label>
+        </div>
+        <button type="submit" class="drawer-cta">Send Instant WhatsApp Enquiry</button>
+        <p class="form-note">Demo Mode: Submitting opens a pre-filled WhatsApp enquiry message. Connect your client's booking engine or email API in production.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- App Logic -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
